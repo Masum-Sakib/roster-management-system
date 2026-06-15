@@ -1,0 +1,39 @@
+export type ShiftType = {
+  id: string
+  name: string
+  startTime: string
+  endTime: string
+  color: string
+  shortCode: string
+}
+
+export type User = {
+  id: string
+  name: string
+  initials: string
+  color: string
+}
+
+export type RosterEntry = {
+  id: string
+  userId: string
+  shiftTypeId: string | null
+  date: string
+  weekNumber: number
+  isOff: boolean
+  status: string
+  coveredById: string | null
+  user: User
+  shiftType: ShiftType | null
+}
+
+export type WeekData = {
+  weekNumber: number
+  days: DayData[]
+}
+
+export type DayData = {
+  date: string
+  dayName: string
+  entries: RosterEntry[]
+}

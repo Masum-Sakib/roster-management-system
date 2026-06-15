@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String
+  initials      String
+  color         String
+  createdAt     DateTime      @default(now())
+  rosterEntries RosterEntry[]
+  coveredShifts RosterEntry[] @relation("CoveredBy")
+  absenceLogs   AbsenceLog[]
+}
+
+model ShiftType {
+  id            String        @id @default(cuid())
+  name          String
+  startTime     String
+  endTime       String
+  color         String
+  shortCode     String
+  rosterEntries RosterEntry[]
+}
+
+model RosterEntry {
+  id          String      @id @default(cuid())
+  userId      String
+  shiftTypeId String?
+  date        DateTime
+  weekNumber  Int
+  isOff       Boolean     @default(false)
+  status      String      @default("SCHEDULED")
+  coveredById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  user        User        @relation(fields: [userId], references: [id])
+  shiftType   ShiftType?  @relation(fields: [shiftTypeId], references: [id])
+  coveredBy   User?       @relation("CoveredBy", fields: [coveredById], references: [id])
+  absenceLog  AbsenceLog?
+}
+
+model AbsenceLog {
+  id            String      @id @default(cuid())
+  rosterEntryId String      @unique
+  userId        String
+  reason        String
+  notes         String?
+  loggedAt      DateTime    @default(now())
+  rosterEntry   RosterEntry @relation(fields: [rosterEntryId], references: [id])
+  user          User        @relation(fields: [userId], references: [id])
+}
