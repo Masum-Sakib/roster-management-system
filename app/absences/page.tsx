@@ -1,0 +1,68 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { AbsenceEntry, AbsenceStats } from '@/types/roster'
+import AbsenceStatsRow from '@/components/absences/AbsenceStats'
+import AbsenceTable from '@/components/absences/AbsenceTable'
+
+export default function AbsencesPage() {
+  const [absences, setAbsences] = useState<AbsenceEntry[]>([])
+  const [stats, setStats] = useState<AbsenceStats | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  function loadData() {
+    Promise.all([
+      fetch('/api/absences').then((r) => r.json()),
+      fetch('/api/absences/stats').then((r) => r.json()),
+    ]).then(([absencesData, statsData]) => {
+      setAbsences(absencesData)
+      setStats(statsData)
+      setLoading(false)
+    })
+  }
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  return (
+    <main style={{
+      maxWidth: '1200px',
+      margin: '0 auto',
+      padding: '32px 24px',
+      background: 'var(--color-bg-page)',
+      minHeight: '100vh',
+    }}>
+      <div style={{ marginBottom: '24px' }}>
+        <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-text-heading)', margin: 0 }}>
+          Absence log
+        </h1>
+        <p style={{ color: 'var(--color-text-muted)', marginTop: '6px', fontSize: '14px' }}>
+          Track absences and coverage across the team
+        </p>
+      </div>
+
+      {loading || !stats ? (
+        <div style={{ padding: '40px', textAlign: 'center', color: 'var(--color-text-muted)' }}>
+          Loading absences...
+        </div>
+      ) : absences.length === 0 ? (
+        <div style={{
+          background: 'var(--color-bg-card)',
+          border: '1px dashed var(--color-light)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '40px',
+          textAlign: 'center',
+          color: 'var(--color-text-muted)',
+        }}>
+          No absences logged yet. This is good news — full attendance so far!
+        </div>
+      ) : (
+        <>
+          <AbsenceStatsRow stats={stats} />
+          <AbsenceTable absences={absences} onUndo={loadData} />
+        </>
+      )}
+    </main>
+  )
+}

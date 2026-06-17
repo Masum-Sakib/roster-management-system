@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { RosterEntry, WeekData } from '@/types/roster'
+import { RosterEntry, WeekData, User } from '@/types/roster'
 import ShiftCell from './ShiftCell'
+import ShiftEditor from './ShiftEditor'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -40,20 +41,29 @@ const PERSON_COLORS: Record<string, string> = {
 
 export default function RosterGrid() {
   const [weeks, setWeeks] = useState<WeekData[]>([])
+  const [allUsers, setAllUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [selectedEntry, setSelectedEntry] = useState<RosterEntry | null>(null)
 
-  useEffect(() => {
+  function loadData() {
     fetch('/api/roster')
       .then((r) => r.json())
       .then((data) => {
         setWeeks(groupIntoWeeks(data))
+        const usersMap = new Map<string, User>()
+        data.forEach((e: RosterEntry) => usersMap.set(e.user.id, e.user))
+        setAllUsers(Array.from(usersMap.values()))
         setLoading(false)
       })
       .catch(() => {
         setError('Failed to load roster')
         setLoading(false)
       })
+  }
+
+  useEffect(() => {
+    loadData()
   }, [])
 
   if (loading) return (
@@ -102,47 +112,11 @@ export default function RosterGrid() {
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: 'var(--color-surface)' }}>
-                  <th style={{
-                    padding: '10px 16px',
-                    textAlign: 'left',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    color: 'var(--color-text-heading)',
-                    borderBottom: '1px solid var(--color-light)',
-                    width: '80px',
-                  }}>Day</th>
-                  <th style={{
-                    padding: '10px 16px',
-                    textAlign: 'left',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    color: 'var(--color-morning-text)',
-                    borderBottom: '1px solid var(--color-light)',
-                  }}>Morning 07:30–15:30</th>
-                  <th style={{
-                    padding: '10px 16px',
-                    textAlign: 'left',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    color: 'var(--color-evening-text)',
-                    borderBottom: '1px solid var(--color-light)',
-                  }}>Evening 15:30–23:30</th>
-                  <th style={{
-                    padding: '10px 16px',
-                    textAlign: 'left',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    color: 'var(--color-night-text)',
-                    borderBottom: '1px solid var(--color-light)',
-                  }}>Night 23:30–07:30</th>
-                  <th style={{
-                    padding: '10px 16px',
-                    textAlign: 'left',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    color: 'var(--color-off-text)',
-                    borderBottom: '1px solid var(--color-light)',
-                  }}>Off</th>
+                  <th style={{ padding: '10px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'var(--color-text-heading)', borderBottom: '1px solid var(--color-light)', width: '80px' }}>Day</th>
+                  <th style={{ padding: '10px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'var(--color-morning-text)', borderBottom: '1px solid var(--color-light)' }}>Morning 07:30–15:30</th>
+                  <th style={{ padding: '10px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'var(--color-evening-text)', borderBottom: '1px solid var(--color-light)' }}>Evening 15:30–23:30</th>
+                  <th style={{ padding: '10px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'var(--color-night-text)', borderBottom: '1px solid var(--color-light)' }}>Night 23:30–07:30</th>
+                  <th style={{ padding: '10px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'var(--color-off-text)', borderBottom: '1px solid var(--color-light)' }}>Off</th>
                 </tr>
               </thead>
               <tbody>
@@ -168,7 +142,10 @@ export default function RosterGrid() {
                       {[morning, evening, night, off].map((entry, idx) => (
                         <td key={idx} style={{ padding: '10px 16px' }}>
                           {entry ? (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div
+                              style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: entry.isOff ? 'default' : 'pointer' }}
+                              onClick={() => !entry.isOff && entry.status === 'SCHEDULED' && setSelectedEntry(entry)}
+                            >
                               <div style={{
                                 width: '8px',
                                 height: '8px',
@@ -191,6 +168,15 @@ export default function RosterGrid() {
           </div>
         </div>
       ))}
+
+      {selectedEntry && (
+        <ShiftEditor
+          entry={selectedEntry}
+          allUsers={allUsers}
+          onClose={() => setSelectedEntry(null)}
+          onSaved={loadData}
+        />
+      )}
     </div>
   )
 }
