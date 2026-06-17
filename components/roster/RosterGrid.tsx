@@ -31,11 +31,18 @@ function groupIntoWeeks(entries: RosterEntry[]): WeekData[] {
   }))
 }
 
+// const PERSON_COLORS: Record<string, string> = {
+//   'Person 1': '#378ADD',
+//   'Person 2': '#7F77DD',
+//   'Person 3': '#1D9E75',
+//   'Person 4': '#BA7517',
+// }
+
 const PERSON_COLORS: Record<string, string> = {
-  'Person 1': '#378ADD',
-  'Person 2': '#7F77DD',
-  'Person 3': '#1D9E75',
-  'Person 4': '#BA7517',
+  'Sakib': '#0474C4',
+  'Siam': '#5379AE',
+  'Momanin': '#06457F',
+  'Moon': '#2C444C',
 }
 
 export default function RosterGrid() {

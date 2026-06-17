@@ -6,19 +6,19 @@ type Props = {
 
 const SHIFT_STYLES: Record<string, { bg: string; text: string; border: string }> = {
   Morning: {
-    bg: '#EFF6FF',
-    text: '#1D4ED8',
-    border: '#BFDBFE',
+    bg: 'var(--color-morning-bg)',
+    text: 'var(--color-morning-text)',
+    border: 'var(--color-morning-border)',
   },
   Evening: {
-    bg: '#FFFBEB',
-    text: '#92400E',
-    border: '#FDE68A',
+    bg: 'var(--color-evening-bg)',
+    text: 'var(--color-evening-text)',
+    border: 'var(--color-evening-border)',
   },
   Night: {
-    bg: '#F5F3FF',
-    text: '#5B21B6',
-    border: '#DDD6FE',
+    bg: 'var(--color-night-bg)',
+    text: 'var(--color-night-text)',
+    border: 'var(--color-night-border)',
   },
 }
 
@@ -27,13 +27,13 @@ export default function ShiftCell({ entry }: Props) {
     return (
       <div
         style={{
-          backgroundColor: '#F9FAFB',
-          border: '1px solid #E5E7EB',
-          borderRadius: '6px',
+          backgroundColor: 'var(--color-off-bg)',
+          border: '1px solid var(--color-off-border)',
+          borderRadius: 'var(--radius-sm)',
           padding: '6px 10px',
           textAlign: 'center',
           fontSize: '12px',
-          color: '#9CA3AF',
+          color: 'var(--color-off-text)',
           fontWeight: 500,
         }}
       >
@@ -45,9 +45,9 @@ export default function ShiftCell({ entry }: Props) {
   if (!entry.shiftType) return null
 
   const style = SHIFT_STYLES[entry.shiftType.name] ?? {
-    bg: '#F3F4F6',
-    text: '#374151',
-    border: '#D1D5DB',
+    bg: 'var(--color-surface)',
+    text: 'var(--color-text-body)',
+    border: 'var(--color-light)',
   }
 
   return (
@@ -55,7 +55,7 @@ export default function ShiftCell({ entry }: Props) {
       style={{
         backgroundColor: style.bg,
         border: `1px solid ${style.border}`,
-        borderRadius: '6px',
+        borderRadius: 'var(--radius-sm)',
         padding: '6px 10px',
         fontSize: '12px',
       }}
