@@ -37,3 +37,16 @@ export type DayData = {
   dayName: string
   entries: RosterEntry[]
 }
+
+export type StaffSummary = {
+  id: string
+  name: string
+  initials: string
+  color: string
+  totalShifts: number
+  totalHours: number
+  daysOff: number
+  morning: number
+  evening: number
+  night: number
+}

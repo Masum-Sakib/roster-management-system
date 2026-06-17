@@ -6,17 +6,19 @@ export default function RosterPage() {
       maxWidth: '1200px',
       margin: '0 auto',
       padding: '32px 24px',
+      background: 'var(--color-bg-page)',
+      minHeight: '100vh',
     }}>
       <div style={{ marginBottom: '28px' }}>
         <h1 style={{
           fontSize: '24px',
           fontWeight: 700,
-          color: '#1E293B',
+          color: 'var(--color-text-heading)',
           margin: 0,
         }}>
           Shift Roster
         </h1>
-        <p style={{ color: '#64748B', marginTop: '6px', fontSize: '14px' }}>
+        <p style={{ color: 'var(--color-text-muted)', marginTop: '6px', fontSize: '14px' }}>
           4-week rotating cycle · 4 people · 3 shifts daily
         </p>
       </div>

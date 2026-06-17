@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { RosterEntry, WeekData, DayData } from '@/types/roster'
+import { RosterEntry, WeekData } from '@/types/roster'
 import ShiftCell from './ShiftCell'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -31,18 +31,11 @@ function groupIntoWeeks(entries: RosterEntry[]): WeekData[] {
   }))
 }
 
-// const PERSON_COLORS: Record<string, string> = {
-//   'Person 1': '#378ADD',
-//   'Person 2': '#7F77DD',
-//   'Person 3': '#1D9E75',
-//   'Person 4': '#BA7517',
-// }
-
 const PERSON_COLORS: Record<string, string> = {
-  'Sakib': '#0474C4',
-  'Siam': '#5379AE',
-  'Momanin': '#06457F',
-  'Moon': '#2C444C',
+  'Sakib': 'var(--color-primary)',
+  'Siam': 'var(--color-secondary)',
+  'Momanin': 'var(--color-deep)',
+  'Moon': 'var(--color-dark)',
 }
 
 export default function RosterGrid() {
@@ -64,13 +57,13 @@ export default function RosterGrid() {
   }, [])
 
   if (loading) return (
-    <div style={{ padding: '40px', textAlign: 'center', color: '#6B7280' }}>
+    <div style={{ padding: '40px', textAlign: 'center', color: 'var(--color-text-muted)' }}>
       Loading roster...
     </div>
   )
 
   if (error) return (
-    <div style={{ padding: '40px', textAlign: 'center', color: '#EF4444' }}>
+    <div style={{ padding: '40px', textAlign: 'center', color: '#E24B4A' }}>
       {error}
     </div>
   )
@@ -86,36 +79,36 @@ export default function RosterGrid() {
             marginBottom: '12px',
           }}>
             <span style={{
-              background: '#1E293B',
-              color: '#fff',
-              borderRadius: '6px',
+              background: 'var(--color-navy)',
+              color: 'var(--color-surface)',
+              borderRadius: 'var(--radius-sm)',
               padding: '2px 10px',
               fontSize: '12px',
               fontWeight: 600,
             }}>
               Week {week.weekNumber}
             </span>
-            <span style={{ fontSize: '13px', color: '#6B7280' }}>
+            <span style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
               {week.days.length} days · {week.days.length * 3} shifts
             </span>
           </div>
 
           <div style={{
-            background: '#fff',
-            border: '1px solid #E5E7EB',
-            borderRadius: '12px',
+            background: 'var(--color-bg-card)',
+            border: '1px solid var(--color-light)',
+            borderRadius: 'var(--radius-lg)',
             overflow: 'hidden',
           }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ background: '#F8FAFC' }}>
+                <tr style={{ background: 'var(--color-surface)' }}>
                   <th style={{
                     padding: '10px 16px',
                     textAlign: 'left',
                     fontSize: '12px',
                     fontWeight: 600,
-                    color: '#475569',
-                    borderBottom: '1px solid #E5E7EB',
+                    color: 'var(--color-text-heading)',
+                    borderBottom: '1px solid var(--color-light)',
                     width: '80px',
                   }}>Day</th>
                   <th style={{
@@ -123,32 +116,32 @@ export default function RosterGrid() {
                     textAlign: 'left',
                     fontSize: '12px',
                     fontWeight: 600,
-                    color: '#375ADD',
-                    borderBottom: '1px solid #E5E7EB',
+                    color: 'var(--color-morning-text)',
+                    borderBottom: '1px solid var(--color-light)',
                   }}>Morning 07:30–15:30</th>
                   <th style={{
                     padding: '10px 16px',
                     textAlign: 'left',
                     fontSize: '12px',
                     fontWeight: 600,
-                    color: '#92400E',
-                    borderBottom: '1px solid #E5E7EB',
+                    color: 'var(--color-evening-text)',
+                    borderBottom: '1px solid var(--color-light)',
                   }}>Evening 15:30–23:30</th>
                   <th style={{
                     padding: '10px 16px',
                     textAlign: 'left',
                     fontSize: '12px',
                     fontWeight: 600,
-                    color: '#5B21B6',
-                    borderBottom: '1px solid #E5E7EB',
+                    color: 'var(--color-night-text)',
+                    borderBottom: '1px solid var(--color-light)',
                   }}>Night 23:30–07:30</th>
                   <th style={{
                     padding: '10px 16px',
                     textAlign: 'left',
                     fontSize: '12px',
                     fontWeight: 600,
-                    color: '#9CA3AF',
-                    borderBottom: '1px solid #E5E7EB',
+                    color: 'var(--color-off-text)',
+                    borderBottom: '1px solid var(--color-light)',
                   }}>Off</th>
                 </tr>
               </thead>
@@ -161,14 +154,14 @@ export default function RosterGrid() {
 
                   return (
                     <tr key={day.date} style={{
-                      background: i % 2 === 0 ? '#fff' : '#FAFAFA',
-                      borderBottom: '1px solid #F1F5F9',
+                      background: i % 2 === 0 ? 'var(--color-bg-card)' : 'var(--color-surface)',
+                      borderBottom: '1px solid var(--color-surface)',
                     }}>
                       <td style={{ padding: '12px 16px' }}>
-                        <div style={{ fontWeight: 600, fontSize: '13px', color: '#1E293B' }}>
+                        <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--color-text-heading)' }}>
                           {day.dayName}
                         </div>
-                        <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '2px' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
                           {new Date(day.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                         </div>
                       </td>
@@ -180,13 +173,13 @@ export default function RosterGrid() {
                                 width: '8px',
                                 height: '8px',
                                 borderRadius: '50%',
-                                background: PERSON_COLORS[entry.user.name] ?? '#888',
+                                background: PERSON_COLORS[entry.user.name] ?? 'var(--color-secondary)',
                                 flexShrink: 0,
                               }} />
                               <ShiftCell entry={entry} />
                             </div>
                           ) : (
-                            <span style={{ color: '#E5E7EB', fontSize: '12px' }}>—</span>
+                            <span style={{ color: 'var(--color-light)', fontSize: '12px' }}>—</span>
                           )}
                         </td>
                       ))}
