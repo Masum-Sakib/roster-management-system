@@ -28,20 +28,36 @@ model ShiftType {
   rosterEntries RosterEntry[]
 }
 
+model RosterCycle {
+  id            String        @id @default(cuid())
+  cycleRef      String        @unique
+  label         String
+  startDate     DateTime
+  endDate       DateTime
+  status        String        @default("DRAFT")
+  organisation  String        @default("Project 2morrow Software Ltd")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  closedAt      DateTime?
+  rosterEntries RosterEntry[]
+}
+
 model RosterEntry {
-  id          String      @id @default(cuid())
+  id          String       @id @default(cuid())
   userId      String
   shiftTypeId String?
   date        DateTime
   weekNumber  Int
-  isOff       Boolean     @default(false)
-  status      String      @default("SCHEDULED")
+  isOff       Boolean      @default(false)
+  status      String       @default("SCHEDULED")
   coveredById String?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  user        User        @relation(fields: [userId], references: [id])
-  shiftType   ShiftType?  @relation(fields: [shiftTypeId], references: [id])
-  coveredBy   User?       @relation("CoveredBy", fields: [coveredById], references: [id])
+  cycleId     String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  user        User         @relation(fields: [userId], references: [id])
+  shiftType   ShiftType?   @relation(fields: [shiftTypeId], references: [id])
+  coveredBy   User?        @relation("CoveredBy", fields: [coveredById], references: [id])
+  cycle       RosterCycle? @relation(fields: [cycleId], references: [id])
   absenceLog  AbsenceLog?
 }
 

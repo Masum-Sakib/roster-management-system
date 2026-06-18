@@ -14,18 +14,6 @@ export type User = {
   color: string
 }
 
-// export type RosterEntry = {
-//   id: string
-//   userId: string
-//   shiftTypeId: string | null
-//   date: string
-//   weekNumber: number
-//   isOff: boolean
-//   status: string
-//   coveredById: string | null
-//   user: User
-//   shiftType: ShiftType | null
-// }
 
 export type RosterEntry = {
   id: string
@@ -82,4 +70,19 @@ export type AbsenceStats = {
   uncovered: number
   pending: number
   byPerson: { userId: string; name: string; initials: string; color: string; count: number }[]
+}
+
+
+export type CycleStatus = 'DRAFT' | 'ACTIVE' | 'CLOSED'
+
+export type RosterCycle = {
+  id: string
+  cycleRef: string
+  label: string
+  startDate: string
+  endDate: string
+  status: CycleStatus
+  organisation: string
+  createdAt: string
+  closedAt: string | null
 }

@@ -1,30 +1,36 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url)
+    const cycleId = searchParams.get('cycleId')
+
+    let resolvedCycleId = cycleId
+
+    if (!resolvedCycleId) {
+      const activeCycle = await prisma.rosterCycle.findFirst({
+        where: { status: 'ACTIVE' },
+      })
+      resolvedCycleId = activeCycle?.id ?? null
+    }
+
+    if (!resolvedCycleId) {
+      return NextResponse.json([])
+    }
+
     const entries = await prisma.rosterEntry.findMany({
-      include: {
-        user: true,
-        shiftType: true,
-      },
-      orderBy: [
-        { date: 'asc' },
-        { user: { name: 'asc' } },
-      ],
+      where: { cycleId: resolvedCycleId },
+      include: { user: true, shiftType: true, coveredBy: true },
+      orderBy: [{ date: 'asc' }, { user: { name: 'asc' } }],
     })
 
-    const serialized = entries.map((entry) => ({
-      ...entry,
-      date: entry.date.toISOString(),
-    }))
-
-    return NextResponse.json(serialized)
+    return NextResponse.json(entries.map(e => ({
+      ...e,
+      date: e.date.toISOString(),
+    })))
   } catch (error) {
     console.error('Roster fetch error:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch roster' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Failed to fetch roster' }, { status: 500 })
   }
 }
