@@ -4,11 +4,14 @@ import { useEffect, useState } from 'react'
 import { AbsenceEntry, AbsenceStats } from '@/types/roster'
 import AbsenceStatsRow from '@/components/absences/AbsenceStats'
 import AbsenceTable from '@/components/absences/AbsenceTable'
+import ToastContainer from '@/components/ui/ToastContainer'
+import { useToast } from '@/lib/useToast'
 
 export default function AbsencesPage() {
   const [absences, setAbsences] = useState<AbsenceEntry[]>([])
   const [stats, setStats] = useState<AbsenceStats | null>(null)
   const [loading, setLoading] = useState(true)
+  const { toasts, showToast, dismissToast } = useToast()
 
   function loadData() {
     Promise.all([
@@ -60,9 +63,11 @@ export default function AbsencesPage() {
       ) : (
         <>
           <AbsenceStatsRow stats={stats} />
-          <AbsenceTable absences={absences} onUndo={loadData} />
+          <AbsenceTable absences={absences} onUndo={loadData} onToast={showToast} />
         </>
       )}
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </main>
   )
 }

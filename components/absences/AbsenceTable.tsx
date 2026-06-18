@@ -1,10 +1,12 @@
 'use client'
 
+import { useState } from 'react'
 import { AbsenceEntry } from '@/types/roster'
 
 type Props = {
   absences: AbsenceEntry[]
   onUndo: () => void
+  onToast: (message: string, type?: 'success' | 'error') => void
 }
 
 function getStatus(absence: AbsenceEntry) {
@@ -14,13 +16,23 @@ function getStatus(absence: AbsenceEntry) {
   return { label: 'Pending', bg: '#FAEEDA', text: '#854F0B' }
 }
 
-export default function AbsenceTable({ absences, onUndo }: Props) {
-  async function handleUndo(id: string) {
-    const confirmed = window.confirm('Undo this absence? The shift will be restored to scheduled.')
-    if (!confirmed) return
+export default function AbsenceTable({ absences, onUndo, onToast }: Props) {
+  const [confirmingId, setConfirmingId] = useState<string | null>(null)
+  const [undoingId, setUndoingId] = useState<string | null>(null)
 
-    const res = await fetch(`/api/absences/${id}`, { method: 'DELETE' })
-    if (res.ok) onUndo()
+  async function handleUndo(id: string) {
+    setUndoingId(id)
+    try {
+      const res = await fetch(`/api/absences/${id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error()
+      onToast('Absence undone — shift restored to scheduled', 'success')
+      onUndo()
+    } catch {
+      onToast('Could not undo absence. Please try again.', 'error')
+    } finally {
+      setUndoingId(null)
+      setConfirmingId(null)
+    }
   }
 
   return (
@@ -53,6 +65,9 @@ export default function AbsenceTable({ absences, onUndo }: Props) {
         <tbody>
           {absences.map((a) => {
             const status = getStatus(a)
+            const isConfirming = confirmingId === a.id
+            const isUndoing = undoingId === a.id
+
             return (
               <tr key={a.id} style={{ borderBottom: '1px solid var(--color-surface)' }}>
                 <td style={{ padding: '10px', fontSize: '12px', color: 'var(--color-text-body)' }}>
@@ -84,20 +99,42 @@ export default function AbsenceTable({ absences, onUndo }: Props) {
                   }}>{status.label}</span>
                 </td>
                 <td style={{ padding: '10px' }}>
-                  <button
-                    onClick={() => handleUndo(a.id)}
-                    style={{
-                      fontSize: '11px',
-                      color: 'var(--color-text-muted)',
-                      background: 'none',
-                      border: '1px solid var(--color-light)',
-                      borderRadius: 'var(--radius-sm)',
-                      padding: '4px 10px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Undo
-                  </button>
+                  {isConfirming ? (
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <button
+                        onClick={() => handleUndo(a.id)}
+                        disabled={isUndoing}
+                        style={{
+                          fontSize: '11px', color: '#fff', background: '#E24B4A',
+                          border: 'none', borderRadius: 'var(--radius-sm)',
+                          padding: '4px 10px', cursor: 'pointer',
+                        }}
+                      >
+                        {isUndoing ? '...' : 'Confirm'}
+                      </button>
+                      <button
+                        onClick={() => setConfirmingId(null)}
+                        style={{
+                          fontSize: '11px', color: 'var(--color-text-muted)', background: 'none',
+                          border: '1px solid var(--color-light)', borderRadius: 'var(--radius-sm)',
+                          padding: '4px 10px', cursor: 'pointer',
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmingId(a.id)}
+                      style={{
+                        fontSize: '11px', color: 'var(--color-text-muted)', background: 'none',
+                        border: '1px solid var(--color-light)', borderRadius: 'var(--radius-sm)',
+                        padding: '4px 10px', cursor: 'pointer',
+                      }}
+                    >
+                      Undo
+                    </button>
+                  )}
                 </td>
               </tr>
             )

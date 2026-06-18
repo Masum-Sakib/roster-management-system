@@ -8,11 +8,12 @@ type Props = {
   allUsers: User[]
   onClose: () => void
   onSaved: () => void
+  onToast: (message: string, type?: 'success' | 'error') => void
 }
 
 const REASONS = ['Sick leave', 'Personal', 'Emergency', 'Approved leave', 'Other']
 
-export default function ShiftEditor({ entry, allUsers, onClose, onSaved }: Props) {
+export default function ShiftEditor({ entry, allUsers, onClose, onSaved, onToast }: Props) {
   const [reason, setReason] = useState(REASONS[0])
   const [coveredById, setCoveredById] = useState('')
   const [notes, setNotes] = useState('')
@@ -36,10 +37,12 @@ export default function ShiftEditor({ entry, allUsers, onClose, onSaved }: Props
         }),
       })
       if (!res.ok) throw new Error('Failed to save')
+      onToast(`${entry.user.name} marked absent`, 'success')
       onSaved()
       onClose()
     } catch {
       setError('Could not save. Please try again.')
+      onToast('Could not mark absence. Please try again.', 'error')
     } finally {
       setSaving(false)
     }
@@ -79,14 +82,9 @@ export default function ShiftEditor({ entry, allUsers, onClose, onSaved }: Props
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           style={{
-            width: '100%',
-            padding: '8px 10px',
-            borderRadius: 'var(--radius-sm)',
-            border: '1px solid var(--color-light)',
-            fontSize: '13px',
-            marginBottom: '14px',
-            background: 'var(--color-bg-card)',
-            color: 'var(--color-text-body)',
+            width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)',
+            border: '1px solid var(--color-light)', fontSize: '13px', marginBottom: '14px',
+            background: 'var(--color-bg-card)', color: 'var(--color-text-body)',
           }}
         >
           {REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
@@ -99,14 +97,9 @@ export default function ShiftEditor({ entry, allUsers, onClose, onSaved }: Props
           value={coveredById}
           onChange={(e) => setCoveredById(e.target.value)}
           style={{
-            width: '100%',
-            padding: '8px 10px',
-            borderRadius: 'var(--radius-sm)',
-            border: '1px solid var(--color-light)',
-            fontSize: '13px',
-            marginBottom: '14px',
-            background: 'var(--color-bg-card)',
-            color: 'var(--color-text-body)',
+            width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)',
+            border: '1px solid var(--color-light)', fontSize: '13px', marginBottom: '14px',
+            background: 'var(--color-bg-card)', color: 'var(--color-text-body)',
           }}
         >
           <option value="">No cover assigned yet</option>
@@ -121,15 +114,9 @@ export default function ShiftEditor({ entry, allUsers, onClose, onSaved }: Props
           onChange={(e) => setNotes(e.target.value)}
           rows={2}
           style={{
-            width: '100%',
-            padding: '8px 10px',
-            borderRadius: 'var(--radius-sm)',
-            border: '1px solid var(--color-light)',
-            fontSize: '13px',
-            marginBottom: '14px',
-            resize: 'none',
-            background: 'var(--color-bg-card)',
-            color: 'var(--color-text-body)',
+            width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)',
+            border: '1px solid var(--color-light)', fontSize: '13px', marginBottom: '14px',
+            resize: 'none', background: 'var(--color-bg-card)', color: 'var(--color-text-body)',
             fontFamily: 'inherit',
           }}
         />
@@ -142,14 +129,9 @@ export default function ShiftEditor({ entry, allUsers, onClose, onSaved }: Props
           <button
             onClick={onClose}
             style={{
-              flex: 1,
-              padding: '9px',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--color-light)',
-              background: 'var(--color-bg-card)',
-              color: 'var(--color-text-body)',
-              fontSize: '13px',
-              cursor: 'pointer',
+              flex: 1, padding: '9px', borderRadius: 'var(--radius-sm)',
+              border: '1px solid var(--color-light)', background: 'var(--color-bg-card)',
+              color: 'var(--color-text-body)', fontSize: '13px', cursor: 'pointer',
             }}
           >
             Cancel
@@ -158,16 +140,9 @@ export default function ShiftEditor({ entry, allUsers, onClose, onSaved }: Props
             onClick={handleSubmit}
             disabled={saving}
             style={{
-              flex: 1,
-              padding: '9px',
-              borderRadius: 'var(--radius-sm)',
-              border: 'none',
-              background: 'var(--color-primary)',
-              color: '#fff',
-              fontSize: '13px',
-              fontWeight: 500,
-              cursor: saving ? 'default' : 'pointer',
-              opacity: saving ? 0.7 : 1,
+              flex: 1, padding: '9px', borderRadius: 'var(--radius-sm)', border: 'none',
+              background: 'var(--color-primary)', color: '#fff', fontSize: '13px',
+              fontWeight: 500, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1,
             }}
           >
             {saving ? 'Saving...' : 'Mark absent'}

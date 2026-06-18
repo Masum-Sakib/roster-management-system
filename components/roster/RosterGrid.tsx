@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { RosterEntry, WeekData, User } from '@/types/roster'
 import ShiftCell from './ShiftCell'
 import ShiftEditor from './ShiftEditor'
+import ToastContainer from '@/components/ui/ToastContainer'
+import { useToast } from '@/lib/useToast'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -45,6 +47,7 @@ export default function RosterGrid() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedEntry, setSelectedEntry] = useState<RosterEntry | null>(null)
+  const { toasts, showToast, dismissToast } = useToast()
 
   function loadData() {
     fetch('/api/roster')
@@ -169,14 +172,19 @@ export default function RosterGrid() {
         </div>
       ))}
 
-      {selectedEntry && (
-        <ShiftEditor
-          entry={selectedEntry}
-          allUsers={allUsers}
-          onClose={() => setSelectedEntry(null)}
-          onSaved={loadData}
-        />
-      )}
+     {selectedEntry && (
+  <ShiftEditor
+    entry={selectedEntry}
+    allUsers={allUsers}
+    onClose={() => setSelectedEntry(null)}
+    onSaved={loadData}
+    onToast={showToast}
+  />
+)}
+
+<ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   )
+
+  
 }
