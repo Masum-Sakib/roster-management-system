@@ -1,5 +1,6 @@
 'use client'
 
+import { useCycle } from '@/lib/CycleContext'
 import { useEffect, useState } from 'react'
 import { RosterEntry, WeekData, User } from '@/types/roster'
 import ShiftCell from './ShiftCell'
@@ -42,6 +43,7 @@ const PERSON_COLORS: Record<string, string> = {
 }
 
 export default function RosterGrid() {
+  const { selectedCycleId } = useCycle()
   const [weeks, setWeeks] = useState<WeekData[]>([])
   const [allUsers, setAllUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
@@ -50,7 +52,8 @@ export default function RosterGrid() {
   const { toasts, showToast, dismissToast } = useToast()
 
   function loadData() {
-    fetch('/api/roster')
+    if (!selectedCycleId) return
+    fetch(`/api/roster?cycleId=${selectedCycleId}`)
       .then((r) => r.json())
       .then((data) => {
         setWeeks(groupIntoWeeks(data))
@@ -67,7 +70,7 @@ export default function RosterGrid() {
 
   useEffect(() => {
     loadData()
-  }, [])
+  }, [selectedCycleId])
 
   if (loading) return (
     <div style={{ padding: '40px', textAlign: 'center', color: 'var(--color-text-muted)' }}>
@@ -106,12 +109,20 @@ export default function RosterGrid() {
             </span>
           </div>
 
-          <div style={{
+          {/* <div style={{
             background: 'var(--color-bg-card)',
             border: '1px solid var(--color-light)',
             borderRadius: 'var(--radius-lg)',
             overflow: 'hidden',
+          }}> */}
+          <div style={{
+            background: 'var(--color-bg-card)',
+            border: '1px solid var(--color-light)',
+            borderRadius: 'var(--radius-lg)',
+            overflowX: 'auto',
+            WebkitOverflowScrolling: 'touch',
           }}>
+            <table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse' }}></table>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: 'var(--color-surface)' }}>

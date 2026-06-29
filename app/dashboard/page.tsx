@@ -1,5 +1,6 @@
 'use client'
 
+import { useCycle } from '@/lib/CycleContext'
 import { useEffect, useState } from 'react'
 import { StaffSummary } from '@/types/roster'
 import SummaryCard from '@/components/dashboard/SummaryCard'
@@ -7,18 +8,26 @@ import SummaryCard from '@/components/dashboard/SummaryCard'
 export default function DashboardPage() {
   const [summary, setSummary] = useState<StaffSummary[]>([])
   const [loading, setLoading] = useState(true)
+  const { selectedCycleId } = useCycle()
+
 
   useEffect(() => {
-    fetch('/api/summary')
+    if (!selectedCycleId) return
+    setLoading(true)
+    fetch(`/api/summary?cycleId=${selectedCycleId}`)
       .then((r) => r.json())
       .then((data) => {
         setSummary(data)
         setLoading(false)
       })
-  }, [])
+  }, [selectedCycleId])
 
-  const totalShifts = summary.reduce((sum, s) => sum + s.totalShifts, 0)
-  const totalHours = summary.reduce((sum, s) => sum + s.totalHours, 0)
+  // const totalShifts = summary.reduce((sum, s) => sum + s.totalShifts, 0)
+  // const totalHours = summary.reduce((sum, s) => sum + s.totalHours, 0)
+const totalScheduledShifts = summary.reduce((sum, s) => sum + s.scheduledShifts, 0)
+  const totalWorkedHours = summary.reduce((sum, s) => sum + s.workedHours, 0)
+  const totalAbsences = summary.reduce((sum, s) => sum + s.absences, 0)
+
 
   return (
     <main style={{
@@ -45,7 +54,7 @@ export default function DashboardPage() {
         <>
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
             gap: '12px',
             marginBottom: '24px',
           }}>
@@ -54,18 +63,18 @@ export default function DashboardPage() {
               <div style={{ fontSize: '26px', fontWeight: 700, color: '#fff' }}>{summary.length}</div>
             </div>
             <div style={{ background: 'var(--color-deep)', borderRadius: 'var(--radius-lg)', padding: '16px 18px' }}>
-              <div style={{ fontSize: '11px', color: 'var(--color-light)' }}>Total shifts/month</div>
-              <div style={{ fontSize: '26px', fontWeight: 700, color: '#fff' }}>{totalShifts}</div>
+              <div style={{ fontSize: '11px', color: 'var(--color-light)' }}>Actual hours worked</div>
+              <div style={{ fontSize: '26px', fontWeight: 700, color: '#fff' }}>{totalWorkedHours}</div>
             </div>
-            <div style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-lg)', padding: '16px 18px' }}>
-              <div style={{ fontSize: '11px', color: 'var(--color-light)' }}>Total hours/month</div>
-              <div style={{ fontSize: '26px', fontWeight: 700, color: '#fff' }}>{totalHours}</div>
+            <div style={{ background: totalAbsences > 0 ? '#A32D2D' : 'var(--color-primary)', borderRadius: 'var(--radius-lg)', padding: '16px 18px' }}>
+              <div style={{ fontSize: '11px', color: 'var(--color-light)' }}>Absences this cycle</div>
+              <div style={{ fontSize: '26px', fontWeight: 700, color: '#fff' }}>{totalAbsences}</div>
             </div>
           </div>
 
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(2, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
             gap: '14px',
           }}>
             {summary.map((staff) => (

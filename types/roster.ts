@@ -40,18 +40,36 @@ export type DayData = {
   entries: RosterEntry[]
 }
 
+// export type StaffSummary = {
+//   id: string
+//   name: string
+//   initials: string
+//   color: string
+//   totalShifts: number
+//   totalHours: number
+//   daysOff: number
+//   morning: number
+//   evening: number
+//   night: number
+// }
 export type StaffSummary = {
   id: string
   name: string
   initials: string
   color: string
-  totalShifts: number
-  totalHours: number
+  scheduledShifts: number
+  scheduledHours: number
+  workedShifts: number
+  workedHours: number
   daysOff: number
   morning: number
   evening: number
   night: number
+  absences: number
+  shiftsCoveredForOthers: number
+  netDifference: number
 }
+
 
 export type AbsenceEntry = {
   id: string

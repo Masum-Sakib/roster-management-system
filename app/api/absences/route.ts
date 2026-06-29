@@ -1,14 +1,51 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
-export async function GET() {
+// export async function GET() {
+//   try {
+//     const absences = await prisma.absenceLog.findMany({
+//       include: {
+//         user: true,
+//         rosterEntry: {
+//           include: { shiftType: true, user: true, coveredBy: true },
+//         },
+//       },
+//       orderBy: { loggedAt: 'desc' },
+//     })
+
+//     const serialized = absences.map((a) => ({
+//       ...a,
+//       loggedAt: a.loggedAt.toISOString(),
+//       rosterEntry: {
+//         ...a.rosterEntry,
+//         date: a.rosterEntry.date.toISOString(),
+//       },
+//     }))
+
+//     return NextResponse.json(serialized)
+//   } catch (error) {
+//     console.error('Absence fetch error:', error)
+//     return NextResponse.json({ error: 'Failed to fetch absences' }, { status: 500 })
+//   }
+// }
+
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url)
+    const cycleId = searchParams.get('cycleId')
+
+    let resolvedCycleId = cycleId
+    if (!resolvedCycleId) {
+      const activeCycle = await prisma.rosterCycle.findFirst({ where: { status: 'ACTIVE' } })
+      resolvedCycleId = activeCycle?.id ?? null
+    }
+    if (!resolvedCycleId) return NextResponse.json([])
+
     const absences = await prisma.absenceLog.findMany({
+      where: { rosterEntry: { cycleId: resolvedCycleId } },
       include: {
         user: true,
-        rosterEntry: {
-          include: { shiftType: true, user: true, coveredBy: true },
-        },
+        rosterEntry: { include: { shiftType: true, user: true, coveredBy: true } },
       },
       orderBy: { loggedAt: 'desc' },
     })
@@ -16,10 +53,7 @@ export async function GET() {
     const serialized = absences.map((a) => ({
       ...a,
       loggedAt: a.loggedAt.toISOString(),
-      rosterEntry: {
-        ...a.rosterEntry,
-        date: a.rosterEntry.date.toISOString(),
-      },
+      rosterEntry: { ...a.rosterEntry, date: a.rosterEntry.date.toISOString() },
     }))
 
     return NextResponse.json(serialized)

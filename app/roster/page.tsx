@@ -5,7 +5,7 @@ export default function RosterPage() {
     <main style={{
       maxWidth: '1200px',
       margin: '0 auto',
-      padding: '32px 24px',
+      padding: '24px 16px',
       background: 'var(--color-bg-page)',
       minHeight: '100vh',
     }}>

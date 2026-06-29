@@ -37,7 +37,7 @@ export default function AbsenceTable({ absences, onUndo, onToast }: Props) {
 
   return (
     <div style={{
-      background: 'var(--color-bg-card)',
+       background: 'var(--color-bg-card)',
       border: '1px solid var(--color-light)',
       borderRadius: 'var(--radius-lg)',
       padding: '16px 18px',
@@ -45,8 +45,8 @@ export default function AbsenceTable({ absences, onUndo, onToast }: Props) {
       <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-text-heading)', marginBottom: '12px' }}>
         Full absence log
       </div>
-
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+<div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+      <table style={{ width: '100%', minWidth: '600px', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
             {['Date', 'Person', 'Shift', 'Reason', 'Covered by', 'Status', ''].map((h) => (
@@ -141,6 +141,7 @@ export default function AbsenceTable({ absences, onUndo, onToast }: Props) {
           })}
         </tbody>
       </table>
+      </div>
     </div>
   )
 }

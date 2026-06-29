@@ -13,7 +13,7 @@ export default function AbsenceStatsRow({ stats }: Props) {
   ]
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '20px' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '12px', marginBottom: '20px' }}>
       {cards.map((card) => (
         <div key={card.label} style={{
           background: 'var(--color-bg-card)',

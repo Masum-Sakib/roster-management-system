@@ -152,7 +152,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <main style={{ maxWidth: '860px', margin: '0 auto', padding: '32px 24px', background: 'var(--color-bg-page)', minHeight: '100vh' }}>
+    <main style={{ maxWidth: '860px', margin: '0 auto', padding: '24px 16px', background: 'var(--color-bg-page)', minHeight: '100vh' }}>
       <div style={{ marginBottom: '24px' }}>
         <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-text-heading)', margin: 0 }}>Settings</h1>
         <p style={{ color: 'var(--color-text-muted)', marginTop: '6px', fontSize: '14px' }}>Manage your team, shifts, and roster cycles</p>
@@ -190,7 +190,7 @@ export default function SettingsPage() {
                 </div>
                 {isEditing && (
                   <div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '14px' }}>
                       <div><label style={labelStyle}>Full name</label><input style={inputStyle} value={editingUser!.name} onChange={e => setEditingUser(p => p ? { ...p, name: e.target.value } : p)} /></div>
                       <div><label style={labelStyle}>Initials</label><input style={inputStyle} value={editingUser!.initials} maxLength={3} onChange={e => setEditingUser(p => p ? { ...p, initials: e.target.value.toUpperCase() } : p)} /></div>
                     </div>
@@ -230,12 +230,12 @@ export default function SettingsPage() {
                 </div>
                 {isEditing && (
                   <div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '12px', marginBottom: '14px' }}>
                       <div><label style={labelStyle}>Shift name</label><input style={inputStyle} value={editingShift!.name} onChange={e => setEditingShift(p => p ? { ...p, name: e.target.value } : p)} /></div>
                       <div><label style={labelStyle}>Start time</label><input style={inputStyle} type="time" value={editingShift!.startTime} onChange={e => setEditingShift(p => p ? { ...p, startTime: e.target.value } : p)} /></div>
                       <div><label style={labelStyle}>End time</label><input style={inputStyle} type="time" value={editingShift!.endTime} onChange={e => setEditingShift(p => p ? { ...p, endTime: e.target.value } : p)} /></div>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '14px' }}>
                       <div><label style={labelStyle}>Short code</label><input style={inputStyle} value={editingShift!.shortCode} maxLength={2} onChange={e => setEditingShift(p => p ? { ...p, shortCode: e.target.value.toUpperCase() } : p)} /></div>
                       <div>
                         <label style={labelStyle}>Color</label>
@@ -261,7 +261,7 @@ export default function SettingsPage() {
         <div>
           <div style={{ background: 'var(--color-bg-card)', border: '1px solid var(--color-light)', borderRadius: 'var(--radius-lg)', padding: '18px 20px', marginBottom: '20px' }}>
             <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-text-heading)', marginBottom: '14px' }}>Create new cycle</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '12px' }}>
               <div>
                 <label style={labelStyle}>Cycle label</label>
                 <input style={inputStyle} placeholder="e.g. Jul–Aug 2026" value={newCycle.label} onChange={e => setNewCycle(p => ({ ...p, label: e.target.value }))} />

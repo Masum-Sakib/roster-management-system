@@ -1,5 +1,6 @@
 'use client'
 
+import { useCycle } from '@/lib/CycleContext'
 import { useEffect, useState } from 'react'
 import { AbsenceEntry, AbsenceStats } from '@/types/roster'
 import AbsenceStatsRow from '@/components/absences/AbsenceStats'
@@ -12,11 +13,14 @@ export default function AbsencesPage() {
   const [stats, setStats] = useState<AbsenceStats | null>(null)
   const [loading, setLoading] = useState(true)
   const { toasts, showToast, dismissToast } = useToast()
+  const { selectedCycleId } = useCycle()
+
 
   function loadData() {
+    if (!selectedCycleId) return
     Promise.all([
-      fetch('/api/absences').then((r) => r.json()),
-      fetch('/api/absences/stats').then((r) => r.json()),
+      fetch(`/api/absences?cycleId=${selectedCycleId}`).then((r) => r.json()),
+      fetch(`/api/absences/stats?cycleId=${selectedCycleId}`).then((r) => r.json()),
     ]).then(([absencesData, statsData]) => {
       setAbsences(absencesData)
       setStats(statsData)
@@ -26,13 +30,13 @@ export default function AbsencesPage() {
 
   useEffect(() => {
     loadData()
-  }, [])
+  }, [selectedCycleId])
 
   return (
-    <main style={{
+   <main style={{
       maxWidth: '1200px',
       margin: '0 auto',
-      padding: '32px 24px',
+      padding: '24px 16px',
       background: 'var(--color-bg-page)',
       minHeight: '100vh',
     }}>

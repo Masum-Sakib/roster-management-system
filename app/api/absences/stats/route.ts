@@ -1,9 +1,22 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url)
+    const cycleId = searchParams.get('cycleId')
+
+    let resolvedCycleId = cycleId
+    if (!resolvedCycleId) {
+      const activeCycle = await prisma.rosterCycle.findFirst({ where: { status: 'ACTIVE' } })
+      resolvedCycleId = activeCycle?.id ?? null
+    }
+    if (!resolvedCycleId) {
+      return NextResponse.json({ total: 0, covered: 0, uncovered: 0, pending: 0, byPerson: [] })
+    }
+
     const absences = await prisma.absenceLog.findMany({
+      where: { rosterEntry: { cycleId: resolvedCycleId } },
       include: { user: true, rosterEntry: true },
     })
 
@@ -15,22 +28,13 @@ export async function GET() {
     const byPersonMap: Record<string, { userId: string; name: string; initials: string; color: string; count: number }> = {}
     for (const a of absences) {
       if (!byPersonMap[a.userId]) {
-        byPersonMap[a.userId] = {
-          userId: a.userId,
-          name: a.user.name,
-          initials: a.user.initials,
-          color: a.user.color,
-          count: 0,
-        }
+        byPersonMap[a.userId] = { userId: a.userId, name: a.user.name, initials: a.user.initials, color: a.user.color, count: 0 }
       }
       byPersonMap[a.userId].count++
     }
 
     return NextResponse.json({
-      total,
-      covered,
-      uncovered,
-      pending,
+      total, covered, uncovered, pending,
       byPerson: Object.values(byPersonMap).sort((a, b) => b.count - a.count),
     })
   } catch (error) {
