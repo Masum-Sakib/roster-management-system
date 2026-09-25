@@ -7,67 +7,108 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// SQLite does not support enums — valid values are enforced in application code.
+// role:        SUPER_ADMIN | MANAGER | EMPLOYEE | VIEWER
+// status:      DRAFT | ACTIVE | CLOSED  (RosterCycle)
+// status:      SCHEDULED | ABSENT | COVERED  (RosterEntry)
+// status:      PENDING | APPROVED | REJECTED | CANCELLED  (SwapRequest)
+
 model User {
-  id            String        @id @default(cuid())
-  name          String
-  initials      String
-  color         String
-  createdAt     DateTime      @default(now())
-  rosterEntries RosterEntry[]
+  id           String   @id @default(cuid())
+  name         String
+  initials     String
+  color        String
+  role         String   @default("EMPLOYEE")
+  passwordHash String   @default("")
+  phone        String?
+  email        String?  @unique
+  createdAt    DateTime @default(now())
+
+  rosterEntries RosterEntry[] @relation("UserEntries")
   coveredShifts RosterEntry[] @relation("CoveredBy")
   absenceLogs   AbsenceLog[]
+  swapRequests  SwapRequest[] @relation("SwapRequester")
+  swapTargets   SwapRequest[] @relation("SwapTarget")
+  resolvedSwaps SwapRequest[] @relation("SwapResolver")
 }
 
 model ShiftType {
-  id            String        @id @default(cuid())
-  name          String
-  startTime     String
-  endTime       String
-  color         String
-  shortCode     String
+  id        String   @id @default(cuid())
+  name      String
+  startTime String
+  endTime   String
+  color     String
+  shortCode String
+  createdAt DateTime @default(now())
+
   rosterEntries RosterEntry[]
 }
 
 model RosterCycle {
-  id            String        @id @default(cuid())
-  cycleRef      String        @unique
-  label         String
-  startDate     DateTime
-  endDate       DateTime
-  status        String        @default("DRAFT")
-  organisation  String        @default("Project 2morrow Software Ltd")
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  closedAt      DateTime?
+  id           String    @id @default(cuid())
+  cycleRef     String    @unique
+  label        String
+  startDate    DateTime
+  endDate      DateTime
+  status       String    @default("DRAFT")
+  organisation String    @default("Project 2morrow Software Ltd")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  closedAt     DateTime?
+
   rosterEntries RosterEntry[]
 }
 
 model RosterEntry {
-  id          String       @id @default(cuid())
+  id          String    @id @default(cuid())
   userId      String
   shiftTypeId String?
   date        DateTime
   weekNumber  Int
-  isOff       Boolean      @default(false)
-  status      String       @default("SCHEDULED")
+  isOff       Boolean   @default(false)
+  status      String    @default("SCHEDULED")
   coveredById String?
-  cycleId     String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  user        User         @relation(fields: [userId], references: [id])
+  cycleId     String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user        User         @relation("UserEntries", fields: [userId], references: [id])
   shiftType   ShiftType?   @relation(fields: [shiftTypeId], references: [id])
   coveredBy   User?        @relation("CoveredBy", fields: [coveredById], references: [id])
-  cycle       RosterCycle? @relation(fields: [cycleId], references: [id])
+  cycle       RosterCycle  @relation(fields: [cycleId], references: [id])
   absenceLog  AbsenceLog?
+
+  swapAsRequester SwapRequest[] @relation("RequesterEntry")
+  swapAsTarget    SwapRequest[] @relation("TargetEntry")
 }
 
 model AbsenceLog {
-  id            String      @id @default(cuid())
-  rosterEntryId String      @unique
+  id            String   @id @default(cuid())
+  rosterEntryId String   @unique
   userId        String
   reason        String
   notes         String?
-  loggedAt      DateTime    @default(now())
-  rosterEntry   RosterEntry @relation(fields: [rosterEntryId], references: [id])
-  user          User        @relation(fields: [userId], references: [id])
+  loggedAt      DateTime @default(now())
+
+  rosterEntry RosterEntry @relation(fields: [rosterEntryId], references: [id])
+  user        User        @relation(fields: [userId], references: [id])
+}
+
+model SwapRequest {
+  id               String    @id @default(cuid())
+  requesterId      String
+  targetId         String
+  requesterEntryId String
+  targetEntryId    String
+  reason           String?
+  status           String    @default("PENDING")
+  requestedAt      DateTime  @default(now())
+  resolvedAt       DateTime?
+  resolvedById     String?
+
+  requester      User        @relation("SwapRequester",  fields: [requesterId],      references: [id])
+  target         User        @relation("SwapTarget",     fields: [targetId],         references: [id])
+  requesterEntry RosterEntry @relation("RequesterEntry", fields: [requesterEntryId], references: [id])
+  targetEntry    RosterEntry @relation("TargetEntry",    fields: [targetEntryId],    references: [id])
+  resolvedBy     User?       @relation("SwapResolver",   fields: [resolvedById],     references: [id])
 }

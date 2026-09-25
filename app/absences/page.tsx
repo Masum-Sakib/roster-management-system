@@ -16,16 +16,28 @@ export default function AbsencesPage() {
   const { selectedCycleId } = useCycle()
 
 
+  // function loadData() {
+  //   if (!selectedCycleId) return
+  //   Promise.all([
+  //     fetch(`/api/absences?cycleId=${selectedCycleId}`).then((r) => r.json()),
+  //     fetch(`/api/absences/stats?cycleId=${selectedCycleId}`).then((r) => r.json()),
+  //   ]).then(([absencesData, statsData]) => {
+  //     setAbsences(absencesData)
+  //     setStats(statsData)
+  //     setLoading(false)
+  //   })
+  // }
+
   function loadData() {
     if (!selectedCycleId) return
     Promise.all([
-      fetch(`/api/absences?cycleId=${selectedCycleId}`).then((r) => r.json()),
-      fetch(`/api/absences/stats?cycleId=${selectedCycleId}`).then((r) => r.json()),
+      fetch(`/api/absences?cycleId=${selectedCycleId}`).then(r => r.json()),
+      fetch(`/api/absences/stats?cycleId=${selectedCycleId}`).then(r => r.json()),
     ]).then(([absencesData, statsData]) => {
-      setAbsences(absencesData)
+      setAbsences(Array.isArray(absencesData) ? absencesData : [])
       setStats(statsData)
       setLoading(false)
-    })
+    }).catch(() => setLoading(false))
   }
 
   useEffect(() => {

@@ -1,6 +1,25 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+// export async function GET() {
+//   try {
+//     const cycles = await prisma.rosterCycle.findMany({
+//       orderBy: { startDate: 'desc' },
+//       include: { _count: { select: { rosterEntries: true } } },
+//     })
+//     return NextResponse.json(cycles.map(c => ({
+//       ...c,
+//       startDate: c.startDate.toISOString(),
+//       endDate:   c.endDate.toISOString(),
+//       createdAt: c.createdAt.toISOString(),
+//       closedAt:  c.closedAt?.toISOString() ?? null,
+//     })))
+//   } catch (error) {
+//     console.error('Cycles fetch error:', error)
+//     return NextResponse.json({ error: 'Failed to fetch cycles' }, { status: 500 })
+//   }
+// }
+
 export async function GET() {
   try {
     const cycles = await prisma.rosterCycle.findMany({
@@ -12,11 +31,12 @@ export async function GET() {
       startDate: c.startDate.toISOString(),
       endDate:   c.endDate.toISOString(),
       createdAt: c.createdAt.toISOString(),
+      updatedAt: c.updatedAt.toISOString(),
       closedAt:  c.closedAt?.toISOString() ?? null,
     })))
   } catch (error) {
     console.error('Cycles fetch error:', error)
-    return NextResponse.json({ error: 'Failed to fetch cycles' }, { status: 500 })
+    return NextResponse.json([], { status: 200 })
   }
 }
 

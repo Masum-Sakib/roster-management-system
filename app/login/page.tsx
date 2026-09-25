@@ -1,37 +1,39 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 
 export default function LoginPage() {
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
   const router = useRouter()
+  const [email,    setEmail]    = useState('')
+  const [password, setPassword] = useState('')
+  const [error,    setError]    = useState('')
+  const [loading,  setLoading]  = useState(false)
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
     setLoading(true)
 
     try {
       const res = await fetch('/api/auth/login', {
-        method: 'POST',
+        method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body:    JSON.stringify({ email, password }),
       })
 
+      const data = await res.json()
+
       if (!res.ok) {
-        const data = await res.json()
         setError(data.error ?? 'Login failed')
-        setLoading(false)
         return
       }
 
       router.push('/roster')
       router.refresh()
     } catch {
-      setError('Something went wrong. Please try again.')
+      setError('Network error — please try again')
+    } finally {
       setLoading(false)
     }
   }
@@ -42,82 +44,119 @@ export default function LoginPage() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'var(--color-bg-page)',
+      backgroundColor: 'var(--color-bg-page)',
     }}>
-     <form onSubmit={handleSubmit} style={{
-        background: 'var(--color-bg-card)',
-        border: '1px solid var(--color-light)',
+      <div style={{
+        width: '100%',
+        maxWidth: '400px',
+        padding: '2.5rem',
+        backgroundColor: 'var(--color-bg-card)',
         borderRadius: 'var(--radius-lg)',
-        padding: '32px 28px',
-        width: '320px',
-        maxWidth: '90vw',
-        boxSizing: 'border-box',
+        border: '1px solid var(--color-light)',
+        boxShadow: '0 4px 24px rgba(4, 116, 196, 0.08)',
       }}>
-        <div style={{
-          width: '40px',
-          height: '40px',
-          background: 'var(--color-primary)',
-          borderRadius: '8px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: '#fff',
-          fontWeight: 700,
-          fontSize: '16px',
-          marginBottom: '16px',
-        }}>R</div>
-
-        <div style={{ fontSize: '17px', fontWeight: 600, color: 'var(--color-text-heading)', marginBottom: '4px' }}>
-          RosterApp
-        </div>
-        <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '22px' }}>
-          Sign in to manage the roster
+        {/* Logo / Brand */}
+        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+          <div style={{
+            width: '48px', height: '48px', borderRadius: '12px',
+            backgroundColor: 'var(--color-primary)',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: '1.5rem', fontWeight: 800, color: '#fff',
+            marginBottom: '1rem',
+          }}>R</div>
+          <h1 style={{
+            margin: 0, fontSize: '1.5rem', fontWeight: 700,
+            color: 'var(--color-text-heading)',
+          }}>RosterApp</h1>
+          <p style={{
+            margin: '0.25rem 0 0', fontSize: '0.875rem',
+            color: 'var(--color-text-muted)',
+          }}>Sign in to your account</p>
         </div>
 
-        <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--color-text-heading)', display: 'block', marginBottom: '6px' }}>
-          Password
-        </label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoFocus
-          style={{
-            width: '100%',
-            padding: '9px 12px',
-            borderRadius: 'var(--radius-sm)',
-            border: '1px solid var(--color-light)',
-            fontSize: '14px',
-            marginBottom: '14px',
-            background: 'var(--color-bg-card)',
-            color: 'var(--color-text-body)',
-            boxSizing: 'border-box',
-          }}
-        />
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {/* Email */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+            <label style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text-body)' }}>
+              Email address
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="you@p2msoft.com"
+              required
+              autoFocus
+              style={{
+                padding: '0.625rem 0.875rem',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-light)',
+                backgroundColor: 'var(--color-surface)',
+                color: 'var(--color-text-body)',
+                fontSize: '0.9375rem',
+                outline: 'none',
+                width: '100%',
+                boxSizing: 'border-box',
+              }}
+            />
+          </div>
 
-        {error && (
-          <div style={{ fontSize: '12px', color: '#A32D2D', marginBottom: '14px' }}>{error}</div>
-        )}
+          {/* Password */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+            <label style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text-body)' }}>
+              Password
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              placeholder="••••••••"
+              required
+              style={{
+                padding: '0.625rem 0.875rem',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-light)',
+                backgroundColor: 'var(--color-surface)',
+                color: 'var(--color-text-body)',
+                fontSize: '0.9375rem',
+                outline: 'none',
+                width: '100%',
+                boxSizing: 'border-box',
+              }}
+            />
+          </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            width: '100%',
-            padding: '10px',
-            borderRadius: 'var(--radius-sm)',
-            border: 'none',
-            background: 'var(--color-primary)',
-            color: '#fff',
-            fontSize: '14px',
-            fontWeight: 500,
-            cursor: loading ? 'default' : 'pointer',
-            opacity: loading ? 0.7 : 1,
-          }}
-        >
-          {loading ? 'Signing in...' : 'Sign in'}
-        </button>
-      </form>
+          {/* Error */}
+          {error && (
+            <p style={{
+              margin: 0, padding: '0.625rem 0.875rem',
+              backgroundColor: '#FEF2F2', border: '1px solid #FECACA',
+              borderRadius: 'var(--radius-md)', color: '#DC2626',
+              fontSize: '0.875rem',
+            }}>{error}</p>
+          )}
+
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              padding: '0.75rem',
+              backgroundColor: loading ? 'var(--color-secondary)' : 'var(--color-primary)',
+              color: '#fff',
+              border: 'none',
+              borderRadius: 'var(--radius-md)',
+              fontSize: '0.9375rem',
+              fontWeight: 700,
+              cursor: loading ? 'not-allowed' : 'pointer',
+              transition: 'background-color 0.15s',
+              marginTop: '0.25rem',
+            }}
+          >
+            {loading ? 'Signing in…' : 'Sign in'}
+          </button>
+        </form>
+      </div>
     </div>
   )
 }

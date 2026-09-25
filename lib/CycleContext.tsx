@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react'
 import { RosterCycle } from '@/types/roster'
 
 type CycleContextType = {
@@ -19,24 +19,75 @@ export function CycleProvider({ children }: { children: ReactNode }) {
   const [selectedCycleId, setSelectedCycleId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
-  function reloadCycles() {
+  // const reloadCycles = useCallback(() => {
+  //   setLoading(true)
+  //   fetch('/api/cycles')
+  //     .then(r => {
+  //       if (!r.ok) throw new Error('Failed to fetch cycles')
+  //       return r.json()
+  //     })
+  //     .then((data: unknown) => {
+  //       const safeData = Array.isArray(data) ? data as RosterCycle[] : []
+  //       setCycles(safeData)
+  //       setSelectedCycleId(prev => {
+  //         if (prev && safeData.find(c => c.id === prev)) return prev
+  //         const active = safeData.find(c => c.status === 'ACTIVE')
+  //         return active?.id ?? safeData[0]?.id ?? null
+  //       })
+  //       setLoading(false)
+  //     })
+  //     .catch((err) => {
+  //       console.error('CycleContext fetch error:', err)
+  //       setCycles([])
+  //       setLoading(false)
+  //     })
+  // }, [])
+
+  const reloadCycles = useCallback(() => {
+    setLoading(true)
     fetch('/api/cycles')
-      .then(r => r.json())
-      .then((data: RosterCycle[]) => {
-        setCycles(data)
-        const active = data.find(c => c.status === 'ACTIVE')
-        setSelectedCycleId(prev => prev ?? active?.id ?? data[0]?.id ?? null)
+      .then(r => {
+        if (r.status === 401) {
+          setCycles([])
+          setLoading(false)
+          return null
+        }
+        if (!r.ok) throw new Error('Failed to fetch cycles')
+        return r.json()
+      })
+      .then((data: unknown) => {
+        if (data === null) return
+        const safeData = Array.isArray(data) ? data as RosterCycle[] : []
+        setCycles(safeData)
+        setSelectedCycleId(prev => {
+          if (prev && safeData.find(c => c.id === prev)) return prev
+          const active = safeData.find(c => c.status === 'ACTIVE')
+          return active?.id ?? safeData[0]?.id ?? null
+        })
         setLoading(false)
       })
-      .catch(() => setLoading(false))
-  }
+      .catch((err) => {
+        console.error('CycleContext fetch error:', err)
+        setCycles([])
+        setLoading(false)
+      })
+  }, [])
 
-  useEffect(() => { reloadCycles() }, [])
+  useEffect(() => {
+    reloadCycles()
+  }, [reloadCycles])
 
   const selectedCycle = cycles.find(c => c.id === selectedCycleId) ?? null
 
   return (
-    <CycleContext.Provider value={{ cycles, selectedCycleId, selectedCycle, setSelectedCycleId, loading, reloadCycles }}>
+    <CycleContext.Provider value={{
+      cycles,
+      selectedCycleId,
+      selectedCycle,
+      setSelectedCycleId,
+      loading,
+      reloadCycles,
+    }}>
       {children}
     </CycleContext.Provider>
   )

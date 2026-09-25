@@ -11,20 +11,33 @@ export default function DashboardPage() {
   const { selectedCycleId } = useCycle()
 
 
-  useEffect(() => {
+  // useEffect(() => {
+  //   if (!selectedCycleId) return
+  //   setLoading(true)
+  //   fetch(`/api/summary?cycleId=${selectedCycleId}`)
+  //     .then((r) => r.json())
+  //     .then((data) => {
+  //       setSummary(data)
+  //       setLoading(false)
+  //     })
+  // }, [selectedCycleId])
+
+  // const totalShifts = summary.reduce((sum, s) => sum + s.totalShifts, 0)
+  // const totalHours = summary.reduce((sum, s) => sum + s.totalHours, 0)
+useEffect(() => {
     if (!selectedCycleId) return
     setLoading(true)
     fetch(`/api/summary?cycleId=${selectedCycleId}`)
       .then((r) => r.json())
       .then((data) => {
+        if (!Array.isArray(data)) throw new Error('Invalid')
         setSummary(data)
         setLoading(false)
       })
+      .catch(() => setLoading(false))
   }, [selectedCycleId])
 
-  // const totalShifts = summary.reduce((sum, s) => sum + s.totalShifts, 0)
-  // const totalHours = summary.reduce((sum, s) => sum + s.totalHours, 0)
-const totalScheduledShifts = summary.reduce((sum, s) => sum + s.scheduledShifts, 0)
+  const totalScheduledShifts = summary.reduce((sum, s) => sum + s.scheduledShifts, 0)
   const totalWorkedHours = summary.reduce((sum, s) => sum + s.workedHours, 0)
   const totalAbsences = summary.reduce((sum, s) => sum + s.absences, 0)
 
